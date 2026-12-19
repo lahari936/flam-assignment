@@ -1,0 +1,48 @@
+0. Reproduce the original script (gpt2)
+   sample: eng fert=1.265 tok/char=0.226 | hin fert=7.448 tok/char=1.579 | ratio=5.887
+   flores: eng fert=1.285 tok/char=0.215 | hin fert=7.844 tok/char=1.528 | ratio=6.105
+1. lowercase on -> off
+   sample: eng 1.265->1.229 (-2.84%) | hin 7.448->7.448 (+0.00%) | ratio 5.887->6.059
+   flores: eng 1.285->1.241 (-3.45%) | hin 7.844->7.844 (-0.01%) | ratio 6.105->6.323
+2. split(' ') -> split()
+   sample: eng 1.265->1.283 (+1.41%) | hin 7.448->7.598 (+2.01%) | ratio 5.887->5.922
+   flores: eng 1.285->1.285 (+0.00%) | hin 7.844->7.847 (+0.03%) | ratio 6.105->6.106
+3. mean of ratios -> ratio of totals
+   sample: eng 1.265->1.253 (-0.95%) | hin 7.448->7.403 (-0.61%) | ratio 5.887->5.908
+   flores: eng 1.285->1.276 (-0.69%) | hin 7.844->7.809 (-0.45%) | ratio 6.105->6.120
+4. Denominator: per word -> per parallel sentence (only valid if parallel)
+   sample: tok/word ratio=6.114  total-token ratio=4.781  word-count ratio hin/eng=0.782
+   flores: tok/word ratio=6.342  total-token ratio=7.436  word-count ratio hin/eng=1.173
+5. 'Parallel' claim for the sample corpus
+    1: Bengaluru International Airport handled record traffic in March.  ||  मुझे सुबह की चाय बहुत पसंद है।
+    2: The Quarterly Review meeting moved to Thursday.  ||  बेंगलुरु में आज हल्की बारिश हो रही है।
+    3: I bought this book yesterday from a small shop near MG Road.  ||  यह किताब मैंने कल ही खरीदी थी।
+    4: Children are playing cricket on the ground.  ||  हम अगले हफ़्ते मैसूर जा रहे हैं।
+    5: The train arrived exactly on time.  ||  क्या तुमने खाना खा लिया?
+    6: NASA and ISRO announced a joint mission update.  ||  ट्रेन ठीक समय पर पहुँची।
+    7: Please keep the books  in the cupboard.  ||  बच्चे मैदान में क्रिकेट खेल रहे हैं।
+    8: We are visiting Mysuru next week.  ||  मुझे थोड़ा पानी चाहिए।
+    9: Do you want tea or coffee?  ||  आज दफ़्तर में बहुत काम था।
+   10: The GPU cluster ran out of memory during the night job.  ||  किताबें  अलमारी में रखी हैं।
+6. 'Property of the script, not the tokenizer': same text, other tokenizers
+   gpt2                     hin/eng total tokens = 7.44
+   cl100k_base              hin/eng total tokens = 4.78
+   o200k_base               hin/eng total tokens = 1.57
+   hf:xlm-roberta-base      hin/eng total tokens = 1.25
+   hf:Qwen/Qwen2.5-0.5B     hin/eng total tokens = 4.43
+7. Looks suspicious, is fine: NFC normalisation
+   sample/eng: lines changed by NFC=0, tokens 96 -> 96
+   sample/hin: lines changed by NFC=0, tokens 459 -> 459
+   flores/eng: lines changed by NFC=0, tokens 52785 -> 52785
+   flores/hin: lines changed by NFC=0, tokens 392516 -> 392516
+   NFD input of the same text (ben/tam/kan/mal vowel signs decompose), then NFC:
+   ben: NFC 508346 | NFD 514525 (+1.22%) | NFD->NFC 508346
+   tam: NFC 817334 | NFD 827461 (+1.24%) | NFD->NFC 817334
+   kan: NFC 717138 | NFD 745718 (+3.99%) | NFD->NFC 717138
+   mal: NFC 799562 | NFD 811408 (+1.48%) | NFD->NFC 799562
+9. 'tok/char confirms tok/word': same numerator, so not independent; other units disagree
+   gpt2 hin/eng tokens per codepoints = 7.45
+   gpt2 hin/eng tokens per bytes      = 2.90
+   gpt2 hin/eng tokens per graphemes  = 11.36
+8. random.seed(1337) is dead code: output identical under another seed
+   identical
